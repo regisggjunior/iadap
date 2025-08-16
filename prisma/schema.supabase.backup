@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model course_coupons {
+  id          String   @id
+  courseId    String
+  code        String   @unique
+  description String?
+  paymentLink String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @db.Timestamptz(6)
+  courses     courses  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([code])
+  @@index([courseId])
+  @@index([createdAt])
+  @@index([isActive])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model courses {
+  id                 String           @id
+  slug               String           @unique
+  title              String
+  courseType         String
+  bannerHeader       String?
+  bannerCard         String?
+  workloadHours      Int
+  sections           Json
+  features           Json
+  priceInfo          Json
+  defaultPaymentLink String?
+  isActive           Boolean          @default(true)
+  createdAt          DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime         @db.Timestamptz(6)
+  course_coupons     course_coupons[]
+
+  @@index([courseType])
+  @@index([createdAt])
+  @@index([isActive])
+  @@index([slug])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model pages {
+  id           String   @id
+  slug         String   @unique
+  title        String
+  pageType     String
+  content      Json
+  displayInNav Boolean  @default(false)
+  storagePath  String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @db.Timestamptz(6)
+
+  @@index([createdAt])
+  @@index([displayInNav])
+  @@index([isActive])
+  @@index([pageType])
+  @@index([slug])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model profiles {
+  id        String   @id
+  userId    String   @unique
+  email     String   @unique
+  role      String   @default("user")
+  name      String?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @db.Timestamptz(6)
+
+  @@index([createdAt])
+  @@index([email])
+  @@index([role])
+  @@index([userId])
+}

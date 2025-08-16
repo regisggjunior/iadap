@@ -1,103 +1,165 @@
-import Image from "next/image";
+import { Suspense } from 'react'
+import HeroSection from '@/components/public/HeroSection'
+import CourseGrid from '@/components/public/CourseGrid'
+import { Button } from '@/components/ui/Button'
+import { prisma } from '@/lib/prisma'
 
-export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+async function getCourses(): Promise<CourseData[]> {
+  try {
+    const courses = await prisma.course.findMany({
+      where: {
+        isActive: true,
+      },
+      orderBy: [
+        { courseType: 'asc' },
+        { createdAt: 'desc' }
+      ],
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        courseType: true,
+        workloadHours: true,
+        bannerCard: true,
+        priceInfo: true,
+        features: true,
+      },
+    })
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+    return courses.map(course => ({
+      ...course,
+      features: Array.isArray(course.features) ? course.features : []
+    }))
+  } catch (error) {
+    console.error('Erro ao buscar cursos:', error)
+    return []
+  }
 }
+
+type CourseData = {
+  id: string
+  slug: string
+  title: string
+  courseType: string
+  workloadHours: number
+  bannerCard: string | null
+  priceInfo: unknown
+  features: unknown[]
+}
+
+function CoursesByCategorySection({ courses }: { courses: CourseData[] }) {
+  const coursesByType = courses.reduce((acc, course) => {
+    if (!acc[course.courseType]) {
+      acc[course.courseType] = []
+    }
+    acc[course.courseType].push(course)
+    return acc
+  }, {} as Record<string, CourseData[]>)
+
+  const categoryTitles = {
+    online: 'Cursos Online',
+    presencial: 'Cursos Presenciais', 
+    hibrido: 'Cursos Híbridos'
+  }
+
+  const categoryDescriptions = {
+    online: 'Estude no seu ritmo, de qualquer lugar',
+    presencial: 'Experiência completa em nossa sede',
+    hibrido: 'Combine o melhor dos dois mundos'
+  }
+
+  return (
+    <section id="cursos" className="py-20 bg-gray-50">
+      <div className="container mx-auto px-4">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+            Nossos Cursos
+          </h2>
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            Escolha entre nossa variedade de modalidades e encontre o formato ideal para seu aprendizado
+          </p>
+        </div>
+
+        {Object.entries(coursesByType).map(([type, typeCourses]) => (
+          <div key={type} className="mb-16 last:mb-0">
+            <div className="text-center mb-8">
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                {categoryTitles[type as keyof typeof categoryTitles]}
+              </h3>
+              <p className="text-gray-600">
+                {categoryDescriptions[type as keyof typeof categoryDescriptions]}
+              </p>
+            </div>
+            
+            <CourseGrid courses={typeCourses} />
+            
+            {typeCourses.length > 6 && (
+              <div className="text-center mt-8">
+                <Button variant="outline">
+                  Ver Todos os Cursos {categoryTitles[type as keyof typeof categoryTitles]}
+                </Button>
+              </div>
+            )}
+          </div>
+        ))}
+
+        {courses.length === 0 && (
+          <div className="text-center py-16">
+            <p className="text-gray-500 text-lg">
+              Em breve teremos cursos disponíveis. Cadastre-se para ser notificado!
+            </p>
+            <Button className="mt-4">
+              Quero ser Notificado
+            </Button>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function CTASection() {
+  return (
+    <section className="py-20 bg-blue-600 text-white">
+      <div className="container mx-auto px-4 text-center">
+        <h2 className="text-3xl md:text-4xl font-bold mb-4">
+          Pronto para Começar sua Transformação?
+        </h2>
+        <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+          Não perca mais tempo. Invista no seu futuro profissional e dê o próximo passo na sua carreira hoje mesmo.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Button size="xl" variant="secondary" className="text-lg px-8 py-4">
+            Falar com Consultor
+          </Button>
+          <Button size="xl" variant="outline" className="text-lg px-8 py-4 border-white text-white hover:bg-white hover:text-blue-600">
+            Ver Todos os Cursos
+          </Button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default async function HomePage() {
+  const courses = await getCourses()
+
+  return (
+    <div className="min-h-screen">
+      <HeroSection />
+      
+      <Suspense fallback={
+        <div className="py-20 text-center">
+          <p className="text-gray-500">Carregando cursos...</p>
+        </div>
+      }>
+        <CoursesByCategorySection courses={courses} />
+      </Suspense>
+      
+      <CTASection />
+    </div>
+  )
+}
+
+// Enable ISR (Incremental Static Regeneration)
+export const revalidate = 3600 // Revalidate every hour

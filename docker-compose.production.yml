@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  iadap:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: iadap-production
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=5001
+      - HOST=0.0.0.0
+      - DATABASE_URL=postgresql://postgres:postgres123@shared_postgres_new:5432/iadap
+      - NEXTAUTH_URL=https://site.iadap.com.br
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+    ports:
+      - "5001:5001"
+    volumes:
+      - uploads:/app/public/uploads
+    # banco é externo a este compose (container já existente: shared_postgres_new)
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '0.8'
+        reservations:
+          memory: 512M
+          cpus: '0.4'
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # postgres removido deste compose
+
+volumes:
+  postgres_data:
+    external: true
+  uploads:
+    external: false
+
+networks:
+  app_network:
+    external: true
