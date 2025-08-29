@@ -1,0 +1,52 @@
+services:
+  iadap:
+    build:
+      context: .
+      dockerfile: Dockerfile.node20
+    container_name: iadap_main
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=${DATABASE_URL}
+      - NEXTAUTH_URL=${NEXTAUTH_URL}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+    volumes:
+      - uploads:/app/public/uploads
+    networks:
+      - compose_iadap_network
+      - traefik
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+      - "traefik.http.routers.iadap-main.rule=Host(`site.iadap.com.br`) || Host(`iadap.com.br`)"
+      - "traefik.http.routers.iadap-main.entrypoints=websecure"
+      - "traefik.http.routers.iadap-main.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.iadap-main.middlewares=iadap-headers"
+      - "traefik.http.routers.iadap-http.rule=Host(`site.iadap.com.br`) || Host(`iadap.com.br`)"
+      - "traefik.http.routers.iadap-http.entrypoints=web"
+      - "traefik.http.routers.iadap-http.middlewares=iadap-redirect"
+      - "traefik.http.middlewares.iadap-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.iadap-redirect.redirectscheme.permanent=true"
+      - "traefik.http.services.iadap-main.loadbalancer.server.port=3000"
+      - "traefik.http.middlewares.iadap-headers.headers.customrequestheaders.X-Forwarded-Proto=https"
+      - "traefik.http.middlewares.iadap-headers.headers.customresponseheaders.X-Frame-Options=DENY"
+      - "traefik.http.middlewares.iadap-headers.headers.customresponseheaders.X-XSS-Protection=1; mode=block"
+      - "traefik.http.middlewares.iadap-headers.headers.customresponseheaders.X-Content-Type-Options=nosniff"
+      - "traefik.http.middlewares.iadap-headers.headers.customresponseheaders.Referrer-Policy=strict-origin-when-cross-origin"
+
+volumes:
+  uploads:
+
+networks:
+  compose_iadap_network:
+    external: true
+  traefik:
+    external: true
+

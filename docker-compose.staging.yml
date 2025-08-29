@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  iadap-canary:
+    build:
+      context: .
+      dockerfile: Dockerfile.node20
+    container_name: iadap_canary
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=${DATABASE_URL}
+    networks:
+      - traefik
+      - compose_iadap_network
+    labels:
+      - "traefik.http.routers.iadap-prod.rule=Host(`site.iadap.com.br`) || Host(`iadap.com.br`)"
+      - "traefik.http.routers.iadap-prod.entrypoints=websecure"
+      - "traefik.http.routers.iadap-prod.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.iadap-prod.middlewares=iadap-headers"
+      - "traefik.http.services.iadap-prod.loadbalancer.server.port=3000"
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+      - "traefik.http.routers.iadap-staging.rule=Host(`staging.site.iadap.com.br`)"
+      - "traefik.http.routers.iadap-staging.entrypoints=websecure"
+      - "traefik.http.routers.iadap-staging.tls.certresolver=letsencrypt"
+      - "traefik.http.services.iadap-staging.loadbalancer.server.port=3000"
+      - "traefik.http.middlewares.iadap-headers.headers.customrequestheaders.X-Forwarded-Proto=https"
+      - "traefik.http.middlewares.iadap-headers.headers.customresponseheaders.X-Frame-Options=DENY"
+      - "traefik.http.middlewares.iadap-headers.headers.customresponseheaders.X-XSS-Protection=1; mode=block"
+      - "traefik.http.middlewares.iadap-headers.headers.customresponseheaders.X-Content-Type-Options=nosniff"
+      - "traefik.http.middlewares.iadap-headers.headers.customresponseheaders.Referrer-Policy=strict-origin-when-cross-origin"
+
+networks:
+  traefik:
+    external: true
+  compose_iadap_network:
+    external: true
