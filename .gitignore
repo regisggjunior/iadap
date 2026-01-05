@@ -45,3 +45,6 @@ next-env.d.ts
 
 # backups
 *.bak*
+projeto-iadap-curso.tar.gz
+glm-4.5-cli/
+*.tar.gz

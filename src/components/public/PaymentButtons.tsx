@@ -45,7 +45,7 @@ export default function PaymentButtons({
   const activeCoupons = coupons.filter(coupon => coupon.isActive)
 
   return (
-    <section className="py-16 bg-gradient-to-br from-blue-50 to-white">
+    <section className="py-16 bg-white border-t border-gray-100">
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
@@ -73,14 +73,14 @@ export default function PaymentButtons({
                       {formatPrice(priceInfo.originalPrice, priceInfo.currency)}
                     </span>
                     {priceInfo.discountPercentage && (
-                      <Badge variant="secondary" className="bg-red-100 text-red-800">
-                        -{priceInfo.discountPercentage}%
+                      <Badge variant="secondary" className="bg-red-50 text-red-600 border border-red-100">
+                        -{priceInfo.discountPercentage}% OFF
                       </Badge>
                     )}
                   </div>
                 )}
-                
-                <div className="text-4xl font-bold text-blue-600 mb-2">
+
+                <div className="text-5xl font-bold text-wine-dark mb-2 tracking-tight">
                   {formatPrice(priceInfo.currentPrice, priceInfo.currency)}
                 </div>
 
@@ -111,10 +111,10 @@ export default function PaymentButtons({
                   rel="noopener noreferrer"
                   className="block mb-4"
                 >
-                  <Button size="xl" className="w-full text-lg py-4">
-                    <CreditCard className="w-5 h-5 mr-2" />
+                  <Button size="xl" className="w-full text-lg py-6 bg-gold hover:bg-gold/90 text-white border-0 shadow-xl shadow-gold/20 hover:shadow-gold/30 hover:-translate-y-0.5 transition-all duration-300 font-bold uppercase tracking-wider">
+                    <CreditCard className="w-6 h-6 mr-3" />
                     Inscrever-se Agora
-                    <ExternalLink className="w-4 h-4 ml-2" />
+                    <ExternalLink className="w-5 h-5 ml-2 opacity-80" />
                   </Button>
                 </a>
               )}
@@ -130,7 +130,7 @@ export default function PaymentButtons({
                   Acesso vitalício ao conteúdo
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                  <span className="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
                   Suporte direto com instrutores
                 </div>
               </div>
@@ -152,13 +152,13 @@ export default function PaymentButtons({
                   {activeCoupons.map((coupon) => (
                     <div
                       key={coupon.id}
-                      className="bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-xl p-6 hover:shadow-lg transition-shadow"
+                      className="bg-white border border-gold/30 border-dashed rounded-xl p-6 hover:shadow-lg hover:border-gold transition-all duration-300 group"
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-grow">
                           <div className="flex items-center gap-2 mb-2">
-                            <Tag className="w-5 h-5 text-orange-600" />
-                            <span className="font-bold text-lg text-gray-900">
+                            <Tag className="w-5 h-5 text-gold group-hover:rotate-12 transition-transform duration-300" />
+                            <span className="font-bold text-lg text-wine-dark font-mono tracking-wider">
                               {coupon.code}
                             </span>
                           </div>
@@ -172,9 +172,9 @@ export default function PaymentButtons({
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            <Button variant="outline" className="border-orange-300 text-orange-700 hover:bg-orange-50">
+                            <Button variant="outline" className="border-gold text-gold hover:bg-gold hover:text-white transition-colors">
                               <ExternalLink className="w-4 h-4 mr-2" />
-                              Usar este cupom
+                              Usar Cupom
                             </Button>
                           </a>
                         </div>
@@ -202,7 +202,7 @@ export default function PaymentButtons({
                 <p className="text-gray-600 text-sm mb-4">
                   Fale conosco para esclarecimentos ou condições especiais
                 </p>
-                <Button variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-50">
+                <Button variant="outline" className="border-gray-200 text-gray-700 hover:border-wine-dark hover:text-wine-dark hover:bg-white transition-colors">
                   Falar com Consultor
                 </Button>
               </div>

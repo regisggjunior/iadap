@@ -1,3 +1,25 @@
+# =============================================================================
+# IADAP - AMBIENTE DE PRODUÇÃO
+# =============================================================================
+#
+# Este arquivo configura o ambiente de produção com build otimizado.
+# URL: https://site.iadap.com.br
+#
+# DEPLOY (após validar em staging):
+#   docker rm -f iadap_main && docker compose --env-file .env.production -f docker-compose.production.v2.yml up -d --build
+#
+# COMANDOS ÚTEIS:
+#   Status:    docker ps --filter "name=iadap_main"
+#   Logs:      docker logs iadap_main --tail 50
+#   Health:    curl http://localhost:5001/api/health
+#
+# ⚠️ CUIDADO: 
+#   - Este é o ambiente de PRODUÇÃO usado pelos usuários finais
+#   - Sempre valide as alterações em staging antes de fazer deploy
+#   - O build leva ~3-5 minutos
+#   - O container anterior é removido durante o deploy
+# =============================================================================
+
 services:
   iadap:
     build:
@@ -16,8 +38,10 @@ services:
     networks:
       - compose_iadap_network
       - traefik
+    ports:
+      - "5001:3000"
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      test: [ "CMD", "curl", "-f", "http://localhost:3000/api/health" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -44,9 +68,9 @@ services:
 volumes:
   uploads:
 
+
 networks:
   compose_iadap_network:
     external: true
   traefik:
     external: true
-

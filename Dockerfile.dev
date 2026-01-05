@@ -1,0 +1,7 @@
+FROM node:20-alpine
+RUN apk add --no-cache libc6-compat curl
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_ENV=development
+EXPOSE 3000
+CMD ["sh", "-c", "npm install && npm run dev -- -p 3000"]

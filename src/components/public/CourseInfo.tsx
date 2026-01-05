@@ -1,9 +1,9 @@
 import { Badge } from '@/components/ui/Badge'
-import { 
-  Clock, 
-  Calendar, 
-  MapPin, 
-  Users, 
+import {
+  Clock,
+  Calendar,
+  MapPin,
+  Users,
   Award,
   BookOpen,
   Globe,
@@ -19,7 +19,7 @@ interface CourseInfoProps {
 
 const courseTypeLabels: Record<string, string> = {
   online: 'Online',
-  presencial: 'Presencial', 
+  presencial: 'Presencial',
   hibrido: 'Híbrido'
 }
 
@@ -62,51 +62,51 @@ export default function CourseInfo({
           {/* Quick Info Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
             {/* Course Type */}
-            <div className="text-center">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <IconComponent className="w-8 h-8 text-blue-600" />
+            <div className="text-center group">
+              <div className="w-16 h-16 bg-wine-dark/5 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                <IconComponent className="w-8 h-8 text-wine-dark" />
               </div>
               <div className="space-y-1">
-                <Badge 
+                <Badge
                   variant={courseTypeBadgeVariant[courseType] || 'default'}
-                  className="text-xs"
+                  className="bg-wine-dark text-white hover:bg-wine-light text-xs px-3 py-1"
                 >
                   {courseTypeLabels[courseType] || courseType}
                 </Badge>
-                <p className="text-sm text-gray-600">Modalidade</p>
+                <p className="text-sm text-gray-500 font-medium uppercase tracking-wide mt-2">Modalidade</p>
               </div>
             </div>
 
             {/* Workload */}
-            <div className="text-center">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <Clock className="w-8 h-8 text-green-600" />
+            <div className="text-center group">
+              <div className="w-16 h-16 bg-gold/10 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                <Clock className="w-8 h-8 text-gold" />
               </div>
               <div className="space-y-1">
-                <p className="font-bold text-lg text-gray-900">{workloadHours}h</p>
-                <p className="text-sm text-gray-600">Carga Horária</p>
+                <p className="font-bold text-xl text-wine-dark">{workloadHours}h</p>
+                <p className="text-sm text-gray-500 font-medium uppercase tracking-wide">Carga Horária</p>
               </div>
             </div>
 
             {/* Certificate */}
-            <div className="text-center">
-              <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <Award className="w-8 h-8 text-yellow-600" />
+            <div className="text-center group">
+              <div className="w-16 h-16 bg-wine-dark/5 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                <Award className="w-8 h-8 text-wine-dark" />
               </div>
               <div className="space-y-1">
-                <p className="font-bold text-lg text-gray-900">✓</p>
-                <p className="text-sm text-gray-600">Certificado</p>
+                <p className="font-bold text-xl text-wine-dark">Sim</p>
+                <p className="text-sm text-gray-500 font-medium uppercase tracking-wide">Certificado</p>
               </div>
             </div>
 
             {/* Level */}
-            <div className="text-center">
-              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <BookOpen className="w-8 h-8 text-purple-600" />
+            <div className="text-center group">
+              <div className="w-16 h-16 bg-gold/10 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                <BookOpen className="w-8 h-8 text-gold" />
               </div>
               <div className="space-y-1">
-                <p className="font-bold text-lg text-gray-900">Todos</p>
-                <p className="text-sm text-gray-600">Níveis</p>
+                <p className="font-bold text-xl text-wine-dark">Todos</p>
+                <p className="text-sm text-gray-500 font-medium uppercase tracking-wide">Níveis</p>
               </div>
             </div>
           </div>
@@ -126,14 +126,14 @@ export default function CourseInfo({
                       Disponível desde {formatDate(createdAt)}
                     </span>
                   </div>
-                  
+
                   {isRecentlyUpdated() && (
                     <div className="flex items-center gap-3">
                       <div className="w-2 h-2 bg-green-500 rounded-full flex-shrink-0"></div>
                       <span className="text-gray-600">
                         Atualizado em {formatDate(updatedAt)}
                       </span>
-                      <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs">
+                      <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs border border-green-200">
                         Novo
                       </Badge>
                     </div>
@@ -155,19 +155,19 @@ export default function CourseInfo({
                 </h3>
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                    <span className="w-2 h-2 bg-gold rounded-full"></span>
                     <span className="text-gray-700">Acesso vitalício ao conteúdo</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                    <span className="w-2 h-2 bg-gold rounded-full"></span>
                     <span className="text-gray-700">Certificado de conclusão</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                    <span className="w-2 h-2 bg-gold rounded-full"></span>
                     <span className="text-gray-700">Material complementar</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                    <span className="w-2 h-2 bg-gold rounded-full"></span>
                     <span className="text-gray-700">Suporte especializado</span>
                   </div>
                 </div>

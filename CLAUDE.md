@@ -1,7 +1,33 @@
 # PROJETO IADAP - CONTEXTO CLAUDE
 
-**Última Atualização**: 16/08/2025 13:00  
-**Status**: ✅ INFRAESTRUTURA DOCKER PADRONIZADA + TRAEFIK SSL ATIVO
+**Última Atualização**: 22/12/2025 12:50  
+**Status**: ✅ ARQUITETURA DOCKER DUAL (STAGING + PROD) + TRAEFIK SSL CONFIGURADO
+
+## 🎯 AMBIENTES ATIVOS
+
+| Ambiente | Container | Porta | URL | Modo |
+|----------|-----------|-------|-----|------|
+| **Produção** | `iadap_main` | 5001 | https://site.iadap.com.br | Build otimizado |
+| **Staging** | `iadap_dev_live` | 5003 | https://staging.iadap.com.br | Hot Reload (Turbopack) |
+
+### Fluxo de Desenvolvimento:
+```
+Editar código → Hot Reload em Staging (~2-5s) → Validar → Deploy em Produção
+```
+
+### Comandos Rápidos:
+```bash
+# Ver status dos containers
+docker ps --filter "name=iadap"
+
+# Logs de staging
+docker logs iadap_dev_live --tail 50
+
+# Deploy em produção (após validar staging)
+docker rm -f iadap_main && docker compose --env-file .env.production -f docker-compose.production.v2.yml up -d --build
+```
+
+📋 **Workflow completo**: `.agent/workflows/deploy.md`
 
 ## 🚀 ARQUITETURA CONTAINERIZADA FINALIZADA:
 - **Container**: ✅ Docker com labels Traefik padrão
@@ -71,11 +97,35 @@
 
 ## ⚠️ Problemas Conhecidos:
 - **TypeScript**: 50+ warnings (não críticos, app funciona)
-- **SSL**: ✅ Funcionando via HTTPS (Nginx corrigido)
+- **SSL**: ✅ Funcionando via HTTPS (Traefik + Let's Encrypt)  
 - **DataTable Render**: Client component warnings (funcional)
-- **Homepage Loading**: Suspense showing loading state instead of courses
+- ✅ **Homepage Loading**: ✅ RESOLVIDO! (20/08/2025) - Página carrega instantaneamente
 
-## 🔧 Correções Recentes (14/08/2025):
+## 🔧 Correções Recentes:
+
+### ✅ **CORREÇÃO DE TAGS E ITENS PERSONALIZADOS (22/12/2025)**:
+- ✅ **ID Consistency**: Corrigida incompatibilidade de IDs que impedia edição/exclusão de tags e itens customizados.
+- ✅ **Delete Fix**: Botões de exclusão de tags e itens personalizados agora funcionam corretamente.
+- ✅ **Toggle Fix**: Checkboxes HERO/CARD para tags customizadas funcionando.
+- ✅ **Event Propagation**: Adicionado `preventDefault` e `stopPropagation` para evitar conflitos com drag-and-drop.
+- ✅ **Boolean Coercion**: Garantido valor booleano para checkboxes com `!!` operator.
+
+### ✅ **REFINAMENTO DE ORDENAÇÃO E EXIBIÇÃO (21/12/2025)**:
+- ✅ **Tags Order**: Implementada ordenação estável para tags de cursos (Hero e Cards).
+- ✅ **Includes Order**: Implementada ordenação completa para itens inclusos na sidebar.
+- ✅ **Persistence**: Corrigida perda de ordenação ao salvar ou atualizar o formulário admin.
+- ✅ **Icons Sync**: Sincronizados ícones customizados entre Admin, Landing Page (Carrossel) e Página do Curso.
+- ✅ **LP Consistency**: Atualizada lógica do `ModernCourseCard` no `CoursesCarousel` para respeitar as ordens do admin.
+- ✅ **Custom Icons**: Adicionado suporte total a ícones da `lucide-react` para tags e itens personalizados em todos os cards.
+
+### ✅ **PERFORMANCE CRÍTICA RESOLVIDA (20/08/2025)**:
+- ✅ **Homepage Loading**: Removido loading.tsx que causava lentidão
+- ✅ **Client Side Rendering**: Convertido page.tsx para 'use client'
+- ✅ **API Courses**: Criada API route /api/courses para carregamento assíncrono
+- ✅ **Performance**: Página agora carrega **instantaneamente** ⚡
+- ✅ **UX Melhorada**: Apenas cursos mostram skeleton loading, não página toda
+
+### ✅ **Correções Anteriores (14/08/2025)**:
 - ✅ **Banner Upload**: Sistema de upload de imagens corrigido com shell commands
 - ✅ **Form Description**: Campo de descrição nos formulários de edição corrigido
 - ✅ **Data Mapping**: Mapeamento correto entre campo description e sections JSON
@@ -85,7 +135,7 @@
 - **Build**: ✅ Sucesso (27 rotas geradas)
 - **Standalone**: ✅ Configurado  
 - **PM2**: ✅ ecosystem.config.js pronto
-- **Nginx**: ✅ SSL funcionando + proxy corrigido (porta 5001)
+- **Traefik**: ✅ SSL funcionando + proxy reverso automático
 - **Deploy Script**: ✅ deploy.sh automatizado
 - **Health Check**: ✅ /api/health implementado
 - **Database**: ✅ PostgreSQL local funcionando
@@ -95,23 +145,27 @@
 ## 🐳 Docker Infrastructure:
 **Status**: ✅ MIGRAÇÃO DOCKER 100% CONCLUÍDA (15/08/2025 06:41)
 
-### Containers Ativos (Validado ✅):
-- **PostgreSQL**: ✅ Database containerizado (porta 5433) - healthy, 9h uptime
-- **IADAP App**: ✅ Aplicação Next.js containerizada (porta 5001) - HTTP 200, 0.013s
-- **Code-Server**: ✅ IDE Web para desenvolvimento remoto (porta 8080) - healthy
-- **Portainer**: ✅ Gestão Docker visual (portas 9000/9443) - healthy
-- **Uptime Kuma**: ✅ Monitoramento sistema (porta 3001) - 6 monitores ativos
+### Containers Ativos (Validado ✅ - 19/08/2025):
+- **PostgreSQL**: ✅ Database containerizado (porta 5433) - healthy
+- **IADAP Prod**: ✅ Aplicação Next.js produção (porta 5001) - HTTP 200, healthy
+- **IADAP Dev**: ✅ Ambiente desenvolvimento (porta 5003) - para testes/edições
+- **Traefik**: ⚠️ Proxy SSL configurado (portas 80/443) - unhealthy 
+- **Portainer**: ⚠️ Gestão Docker visual (porta 9000) - unhealthy
+- **Uptime Kuma**: 🔄 Monitoramento sistema (porta 3001) - starting
 
 ### URLs de Acesso:
 #### Produção:
 - **Site**: https://site.iadap.com.br
 - **Admin**: https://site.iadap.com.br/admin/login
+- **IADAP Prod**: http://31.97.245.115:5001 ✅ (Container produção)
 
-#### Desenvolvimento:
-- **IADAP Local**: http://31.97.245.115:5001 ✅ (Containerizado)
-- **Code-Server**: http://31.97.245.115:8080 ✅ (IDE Web)
-- **Portainer**: http://31.97.245.115:9000 ✅ (Gestão Docker)
-- **Monitor**: http://31.97.245.115:3001 ✅ (Uptime Kuma)
+#### Desenvolvimento: 
+- **IADAP Dev**: http://31.97.245.115:5003 ✅ (Container desenvolvimento)
+- **Health Check**: http://31.97.245.115:5001/api/health
+
+#### Infraestrutura:
+- **Portainer**: http://31.97.245.115:9000 ⚠️ (Gestão Docker)
+- **Uptime Kuma**: http://31.97.245.115:3001 🔄 (Monitoramento)
 
 ### Credenciais:
 - **Code-Server**: iadap_code_2025
@@ -164,17 +218,22 @@
 - ✅ **API**: Endpoint /metrics.json funcionando
 - ✅ **Cron**: Scripts de métricas rodando automaticamente
 
+## 🔄 Workflow Desenvolvimento:
+1. **Editar código** no ambiente local ou via IDE Web
+2. **Testar mudanças** no container dev: http://31.97.245.115:5003  
+3. **Validar funcionamento** antes de fazer build de produção
+4. **Deploy para produção** no container main: http://31.97.245.115:5001
+
 ## Próximos Passos Recomendados:
-1. **Code-Server Extensions**: Instalar extensões TypeScript/React/Docker
-2. ✅ **Uptime Kuma**: CONFIGURADO - Monitoramento 24/7 ativo
-3. ✅ **IADAP Containerization**: CONCLUÍDO - 100% containerizado e validado
-4. ✅ **Docker Engine**: MIGRADO - Infraestrutura nativa Docker funcionando
-5. ✅ **Backup Automático**: Scripts de backup automatizados implementados
-6. **Docker Templates**: Criar templates no Portainer para novos projetos
-7. **Homepage Loading**: Investigar Suspense boundary na página inicial
-8. **TypeScript**: Corrigir warnings de tipos (opcional)
-9. **Tests**: Implementar testes automatizados
-10. **CI/CD**: Implementar pipeline de deploy automatizado
+1. **Traefik Health**: Investigar e corrigir status unhealthy do Traefik
+2. **Portainer Access**: Corrigir acesso ao Portainer (unhealthy)
+3. ✅ **Dual Environment**: DEV + PROD containers funcionando
+4. ✅ **IADAP Containerization**: 100% containerizado e validado
+5. ✅ **Database**: PostgreSQL container healthy e funcional
+6. **Homepage Loading**: Investigar Suspense boundary na página inicial
+7. **TypeScript**: Corrigir warnings de tipos (opcional)
+8. **Tests**: Implementar testes automatizados
+9. **CI/CD**: Implementar pipeline dev -> prod automatizado
 
 ## URLs do Projeto:
 - **Site público**: https://site.iadap.com.br

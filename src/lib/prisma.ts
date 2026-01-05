@@ -9,7 +9,12 @@ const globalForPrisma = globalThis as unknown as {
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    log: ['query'],
+    log: process.env.NODE_ENV === 'production'
+      ? ['error', 'warn']  // Só erros e avisos em produção
+      : ['query', 'error', 'warn'],  // Full logging em dev
   })
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+// Singleton funciona em TODOS os ambientes
+if (!globalForPrisma.prisma) {
+  globalForPrisma.prisma = prisma
+}

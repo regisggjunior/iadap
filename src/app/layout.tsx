@@ -11,14 +11,28 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "IADAP - Academia de Ciências Jurídicas",
+    default: "IADAP - Educação Jurídica de Excelência | Academia de Ciências Jurídicas",
     template: "%s | IADAP"
   },
-  description: "Cursos de extensão universitária, pós-graduação e livres para seu crescimento profissional. Certificação reconhecida e qualidade garantida.",
-  keywords: ["cursos", "extensão universitária", "pós-graduação", "IADAP", "certificação", "educação", "desenvolvimento profissional"],
+  description: "Transforme sua carreira jurídica com a IADAP. Cursos de pós-graduação, extensão e especialização com metodologia prática, corpo docente especializado e certificação reconhecida. Capacitação jurídica de excelência.",
+  keywords: [
+    "cursos direito",
+    "pós-graduação jurídica", 
+    "especialização direito",
+    "educação jurídica",
+    "IADAP",
+    "academia de ciências jurídicas",
+    "capacitação jurídica",
+    "cursos para advogados",
+    "formação jurídica",
+    "certificação jurídica",
+    "desenvolvimento profissional direito",
+    "metodologia prática direito"
+  ],
   authors: [{ name: "IADAP", url: "https://site.iadap.com.br" }],
-  creator: "IADAP",
+  creator: "IADAP - Academia de Ciências Jurídicas",
   publisher: "IADAP",
+  category: "Education",
   robots: {
     index: true,
     follow: true,
@@ -34,23 +48,30 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     url: "https://site.iadap.com.br",
-    title: "IADAP - Academia de Ciências Jurídicas",
-    description: "Transforme sua carreira com nossos cursos de qualidade reconhecida",
-    siteName: "IADAP",
+    title: "IADAP - Educação Jurídica de Excelência",
+    description: "Capacitação atualizada e prática do conceito às competências jurídicas necessárias à atuação qualificada e especializada. Metodologia prática, corpo docente especializado.",
+    siteName: "IADAP - Academia de Ciências Jurídicas",
     images: [
       {
-        url: "https://site.iadap.com.br/og-image.png",
+        url: "https://site.iadap.com.br/images/idealizadoras.png",
         width: 1200,
         height: 630,
-        alt: "IADAP - Academia de Ciências Jurídicas",
+        alt: "IADAP - Educação Jurídica de Excelência com metodologia prática",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "IADAP - Academia de Ciências Jurídicas",
-    description: "Transforme sua carreira com nossos cursos de qualidade reconhecida",
-    images: ["https://site.iadap.com.br/og-image.png"],
+    title: "IADAP - Educação Jurídica de Excelência",
+    description: "Capacitação jurídica prática com corpo docente especializado e certificação reconhecida",
+    images: ["https://site.iadap.com.br/images/idealizadoras.png"],
+  },
+  alternates: {
+    canonical: "https://site.iadap.com.br",
+  },
+  other: {
+    'theme-color': '#6C0F1A',
+    'msapplication-TileColor': '#6C0F1A',
   },
 };
 
@@ -61,10 +82,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
+      <head>
+        <link rel="preload" as="image" href="/images/idealizadoras-compressed.webp" />
+      </head>
       <body className={`${inter.variable} font-sans antialiased`}>
         <div className="flex min-h-screen flex-col">
           <Header />
-          <main className="flex-1">
+          <main className="flex-1 pt-16">
             {children}
           </main>
           <Footer />

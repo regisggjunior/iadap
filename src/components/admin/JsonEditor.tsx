@@ -22,16 +22,19 @@ interface JsonEditorProps {
   className?: string
 }
 
-export default function JsonEditor({ 
-  value, 
-  onChange, 
-  title, 
-  itemName, 
+export default function JsonEditor({
+  value,
+  onChange,
+  title,
+  itemName,
   fields,
-  className 
+  className
 }: JsonEditorProps) {
   const [editingIndex, setEditingIndex] = useState<number | null>(null)
   const [editingItem, setEditingItem] = useState<any>({})
+
+  // Garante que value seja sempre um array para evitar erros de renderização
+  const safeValue = Array.isArray(value) ? value : []
 
   const addItem = () => {
     const newItem = fields.reduce((acc, field) => {
@@ -40,21 +43,21 @@ export default function JsonEditor({
     }, {} as any)
 
     setEditingItem(newItem)
-    setEditingIndex(value.length)
+    setEditingIndex(safeValue.length)
   }
 
   const startEdit = (index: number) => {
-    setEditingItem({ ...value[index] })
+    setEditingItem({ ...safeValue[index] })
     setEditingIndex(index)
   }
 
   const saveItem = () => {
     if (editingIndex === null) return
 
-    const newValue = [...value]
+    const newValue = [...safeValue]
     newValue[editingIndex] = editingItem
     onChange(newValue)
-    
+
     setEditingIndex(null)
     setEditingItem({})
   }
@@ -65,12 +68,12 @@ export default function JsonEditor({
   }
 
   const removeItem = (index: number) => {
-    const newValue = value.filter((_, i) => i !== index)
+    const newValue = safeValue.filter((_, i) => i !== index)
     onChange(newValue)
   }
 
   const moveItem = (fromIndex: number, toIndex: number) => {
-    const newValue = [...value]
+    const newValue = [...safeValue]
     const [movedItem] = newValue.splice(fromIndex, 1)
     newValue.splice(toIndex, 0, movedItem)
     onChange(newValue)
@@ -121,9 +124,9 @@ export default function JsonEditor({
     <div className={cn("space-y-4", className)}>
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-        <Button 
-          type="button" 
-          onClick={addItem} 
+        <Button
+          type="button"
+          onClick={addItem}
           size="sm"
           className="flex items-center gap-2"
         >
@@ -132,7 +135,7 @@ export default function JsonEditor({
         </Button>
       </div>
 
-      {value.length === 0 && editingIndex === null && (
+      {safeValue.length === 0 && editingIndex === null && (
         <div className="text-center p-8 text-gray-500 border-2 border-dashed border-gray-300 rounded-lg">
           <p>Nenhum {itemName.toLowerCase()} adicionado ainda.</p>
           <p className="text-sm">Clique em "Adicionar {itemName}" para começar.</p>
@@ -140,14 +143,14 @@ export default function JsonEditor({
       )}
 
       <div className="space-y-3">
-        {value.map((item, index) => (
+        {safeValue.map((item, index) => (
           <div key={index}>
             {editingIndex === index ? (
               // Editing Mode
               <div className="p-4 border border-blue-300 bg-blue-50 rounded-lg space-y-4">
                 <div className="flex items-center justify-between mb-4">
                   <h4 className="font-medium text-gray-900">
-                    {index < value.length ? `Editar ${itemName}` : `Novo ${itemName}`}
+                    {index < safeValue.length ? `Editar ${itemName}` : `Novo ${itemName}`}
                   </h4>
                   <div className="flex items-center gap-2">
                     <Button
@@ -235,7 +238,7 @@ export default function JsonEditor({
         ))}
 
         {/* New Item Form */}
-        {editingIndex === value.length && (
+        {editingIndex === safeValue.length && (
           <div className="p-4 border border-blue-300 bg-blue-50 rounded-lg space-y-4">
             <div className="flex items-center justify-between mb-4">
               <h4 className="font-medium text-gray-900">Novo {itemName}</h4>

@@ -1,11 +1,11 @@
-import { 
-  CheckCircle, 
-  Star, 
-  Trophy, 
-  BookOpen, 
-  Users, 
-  Clock, 
-  Award, 
+import {
+  CheckCircle,
+  Star,
+  Trophy,
+  BookOpen,
+  Users,
+  Clock,
+  Award,
   Target,
   Lightbulb,
   Shield
@@ -67,24 +67,24 @@ export default function CourseFeatures({ features }: CourseFeaturesProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {highlightedFeatures.map((feature) => {
                 const IconComponent = iconMap[feature.icon || 'default'] || iconMap.default
-                
+
                 return (
-                  <div 
+                  <div
                     key={feature.id}
-                    className="bg-white rounded-xl p-6 shadow-lg border border-blue-100 hover:shadow-xl transition-shadow"
+                    className="bg-white rounded-xl p-6 shadow-lg border border-gold/10 hover:shadow-xl hover:border-gold/30 transition-all duration-300 group"
                   >
                     <div className="flex items-start gap-4">
                       <div className="flex-shrink-0">
-                        <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                          <IconComponent className="w-6 h-6 text-blue-600" />
+                        <div className="w-12 h-12 bg-wine-dark/5 rounded-lg flex items-center justify-center group-hover:bg-wine-dark transition-colors duration-300">
+                          <IconComponent className="w-6 h-6 text-wine-dark group-hover:text-white transition-colors duration-300" />
                         </div>
                       </div>
                       <div className="flex-grow">
-                        <h4 className="text-lg font-semibold text-gray-900 mb-2">
+                        <h4 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-wine-dark transition-colors">
                           {feature.title}
                         </h4>
                         {feature.description && (
-                          <p className="text-gray-600 text-sm">
+                          <p className="text-gray-600 text-sm leading-relaxed">
                             {feature.description}
                           </p>
                         )}
@@ -108,14 +108,14 @@ export default function CourseFeatures({ features }: CourseFeaturesProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
               {regularFeatures.map((feature) => {
                 const IconComponent = iconMap[feature.icon || 'default'] || iconMap.default
-                
+
                 return (
-                  <div 
+                  <div
                     key={feature.id}
-                    className="flex items-start gap-3 bg-white p-4 rounded-lg shadow-sm border border-gray-100"
+                    className="flex items-start gap-3 bg-white p-4 rounded-lg shadow-sm border border-gray-100 hover:border-gold/20 transition-colors"
                   >
                     <div className="flex-shrink-0">
-                      <IconComponent className="w-5 h-5 text-blue-600 mt-0.5" />
+                      <IconComponent className="w-5 h-5 text-gold mt-0.5" />
                     </div>
                     <div className="flex-grow">
                       <h4 className="font-medium text-gray-900 mb-1">

@@ -1,0 +1,69 @@
+# =============================================================================
+# IADAP - AMBIENTE DE STAGING (DESENVOLVIMENTO)
+# =============================================================================
+#
+# Este arquivo configura o ambiente de staging com Hot Reload para testes.
+# URL: https://staging.iadap.com.br
+#
+# COMANDOS:
+#   Iniciar:   docker compose --env-file .env.production -f docker-compose.dev.yml up -d
+#   Parar:     docker compose --env-file .env.production -f docker-compose.dev.yml down
+#   Reiniciar: docker compose --env-file .env.production -f docker-compose.dev.yml restart
+#   Logs:      docker logs iadap_dev_live --tail 50
+#
+# RECURSOS ALOCADOS:
+#   - CPU: 0.80 cores (limite)
+#   - Memória: 1GB (limite)
+#
+# ⚠️ CUIDADO: Este container usa volumes montados do host.
+#    Qualquer alteração em /var/www/iadap/src/ reflete em ~2-5 segundos.
+# =============================================================================
+
+services:
+  iadap-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: iadap_dev_live
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DATABASE_URL=${DATABASE_URL}
+      - NEXTAUTH_URL=${NEXTAUTH_URL}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.50'
+          memory: 512M
+    healthcheck:
+      disable: true
+    networks:
+      - compose_iadap_network
+      - traefik
+    ports:
+      - "5003:3000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+      - "traefik.http.routers.iadap-dev.rule=Host(`staging.iadap.com.br`)"
+      - "traefik.http.routers.iadap-dev.entrypoints=websecure"
+      - "traefik.http.routers.iadap-dev.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.iadap-dev-http.rule=Host(`staging.iadap.com.br`)"
+      - "traefik.http.routers.iadap-dev-http.entrypoints=web"
+      - "traefik.http.routers.iadap-dev-http.middlewares=iadap-redirect"
+      - "traefik.http.services.iadap-dev.loadbalancer.server.port=3000"
+
+networks:
+  compose_iadap_network:
+    external: true
+  traefik:
+    external: true

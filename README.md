@@ -2,9 +2,23 @@
 
 Sistema completo para gestão de cursos e conteúdo educacional.
 
-**Status**: ✅ PRONTO PARA PRODUÇÃO - Sistema completo e otimizado
-**Última atualização**: 14/08/2025  
-**Versão**: Next.js 15.4.6 + PostgreSQL Local + Correções Admin Dashboard
+**Status**: ✅ AMBIENTE DUAL (STAGING + PRODUÇÃO) - Sistema completo e otimizado  
+**Última atualização**: 22/12/2025  
+**Versão**: Next.js 15.4.6 + PostgreSQL Container + Arquitetura Docker Dual
+
+## 🌐 Ambientes Disponíveis
+
+| Ambiente | URL | Container | Porta | Descrição |
+|----------|-----|-----------|-------|----------|
+| **Produção** | https://site.iadap.com.br | `iadap_main` | 5001 | Build otimizado, para usuários finais |
+| **Staging** | https://staging.iadap.com.br | `iadap_dev_live` | 5003 | Hot Reload, para testes e validação |
+
+### 🔄 Fluxo de Deploy
+```
+Editar código → Hot Reload em Staging (~2-5s) → Validar → Deploy em Produção (~3-5min)
+```
+
+**📋 Workflow detalhado**: `.agent/workflows/deploy.md`
 
 ## Stack Tecnológico
 
@@ -127,24 +141,27 @@ npm run dev
 ```
 
 ### 3. Acesso
-- **Desenvolvimento**: http://localhost:5001
-- **Produção**: https://site.iadap.com.br
+- **Desenvolvimento**: http://31.97.245.115:5003 ✅ (Container dev)
+- **Produção Local**: http://31.97.245.115:5001 ✅ (Container prod)
+- **Produção Web**: https://site.iadap.com.br
 
 ## Infraestrutura VPS
 
-### Portas Configuradas
-- **5000**: Esquematizo (preservado)
-- **5001**: IADAP ✅ (este projeto)
-- **8080**: Code-Server ✅ (Docker)
-- **3001**: Uptime Kuma ✅ (Docker) 
-- **9000/9443**: Portainer ✅ (Docker)
+### Containers Ativos (19/08/2025)
+- **5001**: IADAP Prod ✅ (Container produção)  
+- **5003**: IADAP Dev ✅ (Container desenvolvimento)
+- **5433**: PostgreSQL ✅ (Database containerizado)
+- **3001**: Uptime Kuma 🔄 (Monitoramento - starting)
+- **9000**: Portainer ⚠️ (Gestão Docker - unhealthy)
+- **80/443**: Traefik ⚠️ (Proxy SSL - unhealthy)
 
-### Docker Infrastructure ✅
-- **PostgreSQL**: Container ativo (porta 5433) para database
-- **Code-Server**: http://31.97.245.115:8080 (IDE Web - senha: iadap_code_2025)
-- **Portainer**: http://31.97.245.115:9000 (gestão visual Docker)
-- **Uptime Kuma**: http://31.97.245.115:3001 (monitoramento 24/7 - admin/iadap_monitor_2025)
-- **Backup**: /var/backups/iadap_pre_docker_* (completo + restore)
+### Docker Infrastructure
+- **PostgreSQL**: Container healthy (porta 5433) - database principal
+- **IADAP Dual**: 2 containers (dev:5003 + prod:5001) funcionando
+- **Portainer**: http://31.97.245.115:9000 ⚠️ (gestão Docker - acesso limitado)
+- **Uptime Kuma**: http://31.97.245.115:3001 🔄 (monitoramento - inicializando)
+- **Traefik**: SSL proxy configurado (precisa correção)
+- **Health Check**: /api/health endpoint funcionando (204s uptime)
 
 ### Monitoramento Uptime Kuma ✅
 - **Status**: 6 monitores ativos configurados

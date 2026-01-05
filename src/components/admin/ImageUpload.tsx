@@ -69,7 +69,7 @@ export default function ImageUpload({
 
     setError('')
     setUploading(true)
-    
+
     try {
       // Preview local
       const reader = new FileReader()
@@ -114,7 +114,7 @@ export default function ImageUpload({
           <img
             src={preview || value}
             alt="Preview"
-            className="w-full h-48 object-cover rounded-lg border border-gray-200"
+            className="w-full h-48 object-contain bg-gray-100 rounded-lg border border-gray-200"
           />
           <div className="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
             <Button
@@ -137,7 +137,7 @@ export default function ImageUpload({
             </div>
           )}
         </div>
-        
+
         {!uploading && value && (
           <div className="flex items-center gap-2 text-sm text-green-600">
             <Check className="w-4 h-4" />
@@ -154,14 +154,14 @@ export default function ImageUpload({
         {...getRootProps()}
         className={cn(
           "border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors",
-          isDragActive 
-            ? "border-blue-500 bg-blue-50" 
+          isDragActive
+            ? "border-blue-500 bg-blue-50"
             : "border-gray-300 hover:border-gray-400",
           uploading && "cursor-not-allowed opacity-50"
         )}
       >
         <input {...getInputProps()} />
-        
+
         <div className="space-y-4">
           <div className="flex justify-center">
             {uploading ? (
@@ -170,7 +170,7 @@ export default function ImageUpload({
               <Upload className="w-8 h-8 text-gray-400" />
             )}
           </div>
-          
+
           <div className="space-y-2">
             <p className="text-sm font-medium text-gray-900">
               {uploading ? 'Enviando imagem...' : placeholder}
